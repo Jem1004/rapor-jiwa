@@ -1,0 +1,184 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-sans-custom), sans-serif;
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-sans-custom), sans-serif;
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --radius-2xl: 24px;
+}
+
+/* ============================================================
+   Palet Rapor Jiwa — Hirezy Style (Charcoal & Lime)
+   ============================================================ */
+:root {
+  --radius: 16px;
+
+  --background: #F3F5F8;
+  --foreground: #111827;
+
+  --card: #ffffff;
+  --card-foreground: #111827;
+
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+
+  --primary: #111827;
+  --primary-foreground: #ffffff;
+
+  --secondary: #F1F5F9;
+  --secondary-foreground: #111827;
+
+  --muted: #F8FAFC;
+  --muted-foreground: #64748B;
+
+  --accent: #EBF8CD;
+  --accent-foreground: #111827;
+
+  --destructive: #EF4444;
+  --destructive-foreground: #ffffff;
+
+  --success: #10B981;
+  --success-foreground: #ffffff;
+
+  --warning: #F59E0B;
+  --warning-foreground: #ffffff;
+
+  --border: #F0F2F5;
+  --input: #E2E8F0;
+  --ring: #111827;
+}
+
+/* Produk ini terang saja; blok dark disamakan agar tidak pecah. */
+.dark {
+  --radius: 16px;
+  --background: #F3F5F8;
+  --foreground: #111827;
+  --card: #ffffff;
+  --card-foreground: #111827;
+  --popover: #ffffff;
+  --popover-foreground: #111827;
+  --primary: #111827;
+  --primary-foreground: #ffffff;
+  --secondary: #F1F5F9;
+  --secondary-foreground: #111827;
+  --muted: #F8FAFC;
+  --muted-foreground: #64748B;
+  --accent: #EBF8CD;
+  --accent-foreground: #111827;
+  --destructive: #EF4444;
+  --destructive-foreground: #ffffff;
+  --success: #10B981;
+  --success-foreground: #ffffff;
+  --warning: #F59E0B;
+  --warning-foreground: #ffffff;
+  --border: #F0F2F5;
+  --input: #E2E8F0;
+  --ring: #111827;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ============================================================
+   Cetak: sembunyikan chrome aplikasi, A5 potret
+   ============================================================ */
+
+/* Lembar rapor tampil seperti kertas A4 saat di layar (pratinjau). */
+.rapor-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  margin: 0 auto;
+  padding: 15mm 20mm;
+  background: #ffffff;
+  color: #16202B;
+  box-shadow: none;
+  border: 1px solid var(--border);
+  border-radius: 0px;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 15mm;
+  }
+
+  [data-app-chrome],
+  .cetak-chrome {
+    display: none !important;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+  }
+
+  /* Reset pembungkus aplikasi agar lembar mengisi halaman penuh. */
+  main {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  .rapor-sheet {
+    width: auto;
+    min-height: auto;
+    margin: 0;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .rapor-sheet:last-child {
+    break-after: auto;
+    page-break-after: auto;
+  }
+
+  /* Pastikan blok berwarna (momen) tetap tercetak. */
+  .rapor-momen {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

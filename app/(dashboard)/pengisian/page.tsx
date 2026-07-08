@@ -1,0 +1,147 @@
+import { PenLine } from "lucide-react";
+
+import { requireWaliKelas } from "@/lib/auth-helpers";
+import { getTahunAktif } from "@/lib/db/queries/tahun-ajaran";
+import { getKelasWali, getEntriKelasPeriode } from "@/lib/db/queries/rapor";
+import { listSiswaKelas } from "@/lib/db/queries/siswa";
+import { listElemenTersedia, getElemenMap } from "@/lib/db/queries/elemen";
+import {
+  PEMANDU_DEFAULT_DUKUNGAN,
+  PEMANDU_DEFAULT_POSITIF,
+  type ElemenInfo,
+} from "@/lib/domain";
+import { periodeBerjalan, labelPeriode } from "@/lib/dates";
+import { PageHeader } from "@/components/page-header";
+import { PeriodeControls } from "@/components/pengisian/periode-controls";
+import {
+  PengisianClient,
+  type EntriAwal,
+} from "@/components/pengisian/pengisian-client";
+import { Card, CardContent } from "@/components/ui/card";
+
+export const dynamic = "force-dynamic";
+
+function Kosong({ judul, isi }: { judul: string; isi: string }) {
+  return (
+    <div>
+      <PageHeader title="Pengisian" />
+      <Card>
+        <CardContent className="flex flex-col items-center gap-3 py-16 text-center">
+          <span className="text-muted-foreground">
+            <PenLine className="h-5 w-5" />
+          </span>
+          <p className="text-sm font-semibold text-foreground">{judul}</p>
+          <p className="max-w-sm text-xs text-muted-foreground">{isi}</p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export default async function PengisianPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ kelas?: string; bulan?: string; tahun?: string }>;
+}) {
+  const user = await requireWaliKelas();
+  const tahun = await getTahunAktif();
+  if (!tahun) {
+    return (
+      <Kosong
+        judul="Belum ada tahun ajaran aktif"
+        isi="Hubungi admin sekolah untuk mengaktifkan tahun ajaran terlebih dahulu."
+      />
+    );
+  }
+
+  const kelasWali = await getKelasWali(user.id, tahun.id);
+  if (kelasWali.length === 0) {
+    return (
+      <Kosong
+        judul="Anda belum mengampu kelas"
+        isi="Admin sekolah belum menetapkan Anda sebagai wali kelas pada tahun ajaran ini."
+      />
+    );
+  }
+
+  const sp = await searchParams;
+  const now = periodeBerjalan();
+  const kelasId =
+    kelasWali.find((k) => k.id === sp.kelas)?.id ?? kelasWali[0].id;
+  const kelasNama = kelasWali.find((k) => k.id === kelasId)!.nama;
+  const bulan = Math.min(Math.max(Number(sp.bulan) || now.bulan, 1), 12);
+  const tahunNum = Number(sp.tahun) || now.tahun;
+
+  const [daftarSiswa, entriMap, elemenTersedia, elemenMapSemua] =
+    await Promise.all([
+      listSiswaKelas(kelasId),
+      getEntriKelasPeriode(kelasId, bulan, tahunNum),
+      listElemenTersedia(user.id),
+      getElemenMap(),
+    ]);
+
+  const entriAwal: Record<string, EntriAwal> = {};
+  for (const s of daftarSiswa) {
+    const e = entriMap.get(s.id);
+    if (e) {
+      entriAwal[s.id] = {
+        status: e.status,
+        momenSpesifik: e.momenSpesifik,
+        items: e.items,
+      };
+    }
+  }
+
+  // Entri lama bisa memuat elemen kustom yang sudah nonaktif / milik wali
+  // sebelumnya — sertakan definisinya agar tetap terbaca & tidak hilang
+  // saat entri diedit ulang.
+  const elemenList: ElemenInfo[] = [...elemenTersedia];
+  const kodeAda = new Set(elemenList.map((e) => e.kode));
+  for (const e of entriMap.values()) {
+    for (const it of e.items) {
+      if (kodeAda.has(it.elemen)) continue;
+      kodeAda.add(it.elemen);
+      elemenList.push(
+        elemenMapSemua[it.elemen] ?? {
+          kode: it.elemen,
+          label: it.elemen,
+          deskripsi: "",
+          pemanduPositif: PEMANDU_DEFAULT_POSITIF,
+          pemanduDukungan: PEMANDU_DEFAULT_DUKUNGAN,
+          kustom: true,
+        }
+      );
+    }
+  }
+
+  const opsiKelas = kelasWali.map((k) => ({ value: k.id, label: k.nama }));
+
+  return (
+    <div>
+      <PageHeader
+        title="Pengisian Rapor Jiwa"
+        description={`${kelasNama} · ${labelPeriode(bulan, tahunNum)}`}
+        action={
+          <PeriodeControls
+            kelasId={kelasId}
+            bulan={bulan}
+            tahun={tahunNum}
+            opsiKelas={opsiKelas}
+          />
+        }
+      />
+      <PengisianClient
+        kelasNama={kelasNama}
+        bulan={bulan}
+        tahun={tahunNum}
+        siswa={daftarSiswa.map((s) => ({
+          id: s.id,
+          nama: s.nama,
+          jenisKelamin: s.jenisKelamin,
+        }))}
+        entriAwal={entriAwal}
+        elemen={elemenList}
+      />
+    </div>
+  );
+}
