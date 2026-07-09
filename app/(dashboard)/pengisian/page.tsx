@@ -41,7 +41,7 @@ function Kosong({ judul, isi }: { judul: string; isi: string }) {
 export default async function PengisianPage({
   searchParams,
 }: {
-  searchParams: Promise<{ kelas?: string; bulan?: string; tahun?: string }>;
+  searchParams: Promise<{ kelas?: string; bulan?: string; tahun?: string; siswa?: string }>;
 }) {
   const user = await requireWaliKelas();
   const tahun = await getTahunAktif();
@@ -71,6 +71,7 @@ export default async function PengisianPage({
   const kelasNama = kelasWali.find((k) => k.id === kelasId)!.nama;
   const bulan = Math.min(Math.max(Number(sp.bulan) || now.bulan, 1), 12);
   const tahunNum = Number(sp.tahun) || now.tahun;
+  const initialSiswaId = sp.siswa || "";
 
   const [daftarSiswa, entriMap, elemenTersedia, elemenMapSemua] =
     await Promise.all([
@@ -141,6 +142,7 @@ export default async function PengisianPage({
         }))}
         entriAwal={entriAwal}
         elemen={elemenList}
+        initialSiswaId={initialSiswaId}
       />
     </div>
   );

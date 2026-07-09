@@ -150,21 +150,8 @@ export function RaporSheet({
             </div>
           </header>
 
-          {/* Judul Rapor - Centered */}
-          <div className="text-center my-4 leading-tight">
-            <h2 className="text-[12.5pt] font-bold tracking-wider text-black uppercase">
-              RAPOR JIWA
-            </h2>
-            <p className="text-[10pt] text-black font-semibold uppercase mt-0.5">
-              CATATAN PERHATIAN BULANAN SISWA
-            </p>
-            <p className="text-[9.5pt] text-black font-medium mt-1">
-              Bulan: {data.periodeLabel}
-            </p>
-          </div>
-
           {/* Identitas Siswa - Tabel Tradisional Tanpa Border */}
-          <table className="w-full text-[9.5pt] text-black border-collapse border-none mb-4">
+          <table className="w-full text-[9.5pt] text-black border-collapse border-none mt-6 mb-4">
             <tbody>
               <tr className="border-none">
                 <td className="w-1/2 py-0.5 border-none align-top">
@@ -188,6 +175,16 @@ export function RaporSheet({
                   <span className="inline-block w-24 text-black">Wali Kelas</span>
                   <span className="mr-2 text-black">:</span>
                   <span className="text-black">{data.waliNama}</span>
+                </td>
+              </tr>
+              <tr className="border-none">
+                <td className="w-1/2 py-0.5 border-none align-top">
+                  <span className="inline-block w-24 text-black">Periode</span>
+                  <span className="mr-2 text-black">:</span>
+                  <span className="text-black font-semibold">{data.periodeLabel}</span>
+                </td>
+                <td className="w-1/2 py-0.5 border-none align-top">
+                  {/* Kosong */}
                 </td>
               </tr>
             </tbody>

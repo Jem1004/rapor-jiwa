@@ -155,6 +155,7 @@ export function PengisianClient({
   siswa,
   entriAwal,
   elemen,
+  initialSiswaId,
 }: {
   kelasNama: string;
   bulan: number;
@@ -162,6 +163,7 @@ export function PengisianClient({
   siswa: SiswaLite[];
   entriAwal: Record<string, EntriAwal>;
   elemen: ElemenInfo[];
+  initialSiswaId?: string;
 }) {
   const [editors, setEditors] = useState<Record<string, Editor>>(() =>
     buatEditors(siswa, entriAwal)
@@ -172,7 +174,13 @@ export function PengisianClient({
     for (const e of daftarElemen) m[e.kode] = e;
     return m;
   }, [daftarElemen]);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState(() => {
+    if (initialSiswaId) {
+      const idx = siswa.findIndex((s) => s.id === initialSiswaId);
+      if (idx !== -1) return idx;
+    }
+    return 0;
+  });
   const [savingId, setSavingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<{
     momen?: string;

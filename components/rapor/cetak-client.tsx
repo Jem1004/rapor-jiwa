@@ -1,20 +1,10 @@
 "use client";
 
-import { useEffect, useMemo, useState, useTransition } from "react";
-import { Printer, CheckSquare, Square, FileText, Eye, Search, PenLine, MessageSquare } from "lucide-react";
+import { useMemo, useState, useTransition } from "react";
+import { Printer, CheckSquare, Square, FileText, Eye, Search, AlertCircle } from "lucide-react";
 
 import { tandaiDicetak } from "@/lib/actions/rapor";
-import {
-  RaporSheet,
-  TTD_OPSI,
-  TTD_DEFAULT,
-  TANGGAPAN_OPSI,
-  TANGGAPAN_DEFAULT,
-  type SheetData,
-  type SheetItem,
-  type TtdKey,
-  type TanggapanKey,
-} from "./rapor-sheet";
+import { RaporSheet, type SheetData, type SheetItem } from "./rapor-sheet";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -69,63 +59,7 @@ export function CetakClient({
   const [cetakSiswaId, setCetakSiswaId] = useState<string | null>(null);
   const [previewSiswa, setPreviewSiswa] = useState<FinalSiswa | null>(null);
   const [q, setQ] = useState("");
-  const [ttd, setTtd] = useState<TtdKey[]>(TTD_DEFAULT);
-  const [tanggapan, setTanggapan] = useState<TanggapanKey[]>(TANGGAPAN_DEFAULT);
   const [, startTransition] = useTransition();
-
-  // Pulihkan pilihan tanda tangan & kolom tanggapan dari penyimpanan browser.
-  useEffect(() => {
-    try {
-      const rawTtd = localStorage.getItem("rj-cetak-ttd");
-      if (rawTtd) {
-        const arr: unknown = JSON.parse(rawTtd);
-        if (Array.isArray(arr)) {
-          setTtd(arr.filter((k): k is TtdKey => TTD_OPSI.some((o) => o.key === k)));
-        }
-      }
-      const rawTgp = localStorage.getItem("rj-cetak-tanggapan");
-      if (rawTgp) {
-        const arr: unknown = JSON.parse(rawTgp);
-        if (Array.isArray(arr)) {
-          setTanggapan(
-            arr.filter((k): k is TanggapanKey =>
-              TANGGAPAN_OPSI.some((o) => o.key === k)
-            )
-          );
-        }
-      }
-    } catch {
-      // abaikan data rusak
-    }
-  }, []);
-
-  function toggleTtd(k: TtdKey) {
-    setTtd((prev) => {
-      const next = prev.includes(k)
-        ? prev.filter((x) => x !== k)
-        : [...prev, k];
-      try {
-        localStorage.setItem("rj-cetak-ttd", JSON.stringify(next));
-      } catch {
-        // penyimpanan penuh/di-blok — pilihan tetap berlaku untuk sesi ini
-      }
-      return next;
-    });
-  }
-
-  function toggleTanggapan(k: TanggapanKey) {
-    setTanggapan((prev) => {
-      const next = prev.includes(k)
-        ? prev.filter((x) => x !== k)
-        : [...prev, k];
-      try {
-        localStorage.setItem("rj-cetak-tanggapan", JSON.stringify(next));
-      } catch {
-        // abaikan
-      }
-      return next;
-    });
-  }
 
   const semuaTerpilih = dipilih.size === finalSiswa.length;
 
@@ -138,6 +72,21 @@ export function CetakClient({
   const terpilih = useMemo(
     () => finalSiswa.filter((s) => dipilih.has(s.siswaId)),
     [finalSiswa, dipilih]
+  );
+
+  const isKertasRecomendedText = (
+    <div className="bg-[#EBF8CD]/85 border border-[#B2F042]/55 rounded-xl p-3.5 flex items-start gap-3 mb-1">
+      <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#B2F042]/20 text-slate-800">
+        <AlertCircle className="h-4.5 w-4.5" />
+      </span>
+      <div className="text-xs">
+        <p className="font-bold text-slate-800">Rekomendasi Setelan Kertas Cetak</p>
+        <p className="text-slate-650 mt-0.5 leading-relaxed">
+          Dokumen Rapor Jiwa telah didesain khusus agar presisi saat dicetak menggunakan kertas ukuran <strong>A4</strong> atau <strong>F4/Folio</strong>. 
+          Pastikan Anda memilih ukuran kertas <strong>A4</strong> atau <strong>F4/Folio</strong> pada dialog cetak browser Anda untuk hasil tata letak tanda tangan dan tabel terbaik.
+        </p>
+      </div>
+    </div>
   );
 
   function toggle(id: string) {
@@ -205,29 +154,47 @@ export function CetakClient({
 
   return (
     <>
-      {/* CSS Zoom khusus untuk menyesuaikan ukuran preview rapor di sidebar secara responsif */}
+      {/* CSS Viewport & Scale A4 yang diselaraskan agar pas tanpa space kosong di kanan kiri */}
       <style>{`
-        .rapor-preview-card {
-          box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-          border: 1px solid #e2e8f0;
+        .rapor-preview-viewport {
+          position: relative;
+          overflow: hidden;
           background: #ffffff;
-          transform-origin: top center;
-          zoom: 0.72;
+          box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.05), 0 2px 4px -2px rgb(0 0 0 / 0.05);
+          border: 1px solid #e2e8f0;
+          width: 290px;
+          height: 410px;
         }
-        @media (max-width: 640px) {
-          .rapor-preview-card {
-            zoom: 0.42;
+        .rapor-preview-viewport .rapor-sheet {
+          transform: scale(0.365);
+          transform-origin: top left;
+          width: 210mm !important;
+          min-height: 297mm !important;
+          margin: 0 !important;
+          border: none !important;
+          box-shadow: none !important;
+        }
+
+        @media (min-width: 820px) {
+          .rapor-preview-viewport {
+            width: 794px; /* Lebar A4 asli di layar pada 96 DPI */
+            height: 1123px; /* Tinggi A4 asli di layar pada 96 DPI */
+            border: none;
+            border-radius: 0;
+            box-shadow: none;
           }
-        }
-        @media (min-width: 641px) and (max-width: 1024px) {
-          .rapor-preview-card {
-            zoom: 0.65;
+          .rapor-preview-viewport .rapor-sheet {
+            transform: none;
+            width: 210mm !important;
+            min-height: 297mm !important;
           }
         }
       `}</style>
 
       {/* Panel pemilihan — tidak ikut tercetak */}
       <div className="cetak-chrome mb-6 grid gap-3">
+        {isKertasRecomendedText}
+
         <Card className="border border-border/40 shadow-sm rounded-xl bg-card overflow-hidden">
           <CardContent className="p-0">
             <div className="p-4 border-b border-border/40 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
@@ -341,77 +308,6 @@ export function CetakClient({
                 </Table>
               )}
             </div>
-
-            {/* Pilihan tanda tangan pada lembar cetak */}
-            <div className="border-t border-border/40 bg-slate-50/50 p-4">
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-                  <PenLine className="h-3.5 w-3.5" />
-                  Tanda tangan pada rapor:
-                </span>
-                {TTD_OPSI.map((o) => {
-                  const aktif = ttd.includes(o.key);
-                  return (
-                    <button
-                      key={o.key}
-                      type="button"
-                      onClick={() => toggleTtd(o.key)}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer",
-                        aktif
-                          ? "border-transparent bg-accent text-accent-foreground"
-                          : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
-                      )}
-                    >
-                      {aktif ? (
-                        <CheckSquare className="h-3.5 w-3.5" />
-                      ) : (
-                        <Square className="h-3.5 w-3.5" />
-                      )}
-                      {o.label}
-                    </button>
-                  );
-                })}
-                {ttd.length === 0 ? (
-                  <span className="text-[11px] text-slate-400">
-                    Tidak ada blok tanda tangan yang akan dicetak.
-                  </span>
-                ) : null}
-              </div>
-
-              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-slate-500 uppercase tracking-wide">
-                  <MessageSquare className="h-3.5 w-3.5" />
-                  Kolom tanggapan:
-                </span>
-                {TANGGAPAN_OPSI.map((o) => {
-                  const aktif = tanggapan.includes(o.key);
-                  return (
-                    <button
-                      key={o.key}
-                      type="button"
-                      onClick={() => toggleTanggapan(o.key)}
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all cursor-pointer",
-                        aktif
-                          ? "border-transparent bg-accent text-accent-foreground"
-                          : "border-slate-200 bg-white text-slate-500 hover:border-slate-300 hover:text-slate-700"
-                      )}
-                    >
-                      {aktif ? (
-                        <CheckSquare className="h-3.5 w-3.5" />
-                      ) : (
-                        <Square className="h-3.5 w-3.5" />
-                      )}
-                      {o.label}
-                    </button>
-                  );
-                })}
-                <span className="text-[11px] text-slate-400">
-                  ruang tulis-tangan untuk komunikasi dua arah
-                </span>
-              </div>
-            </div>
           </CardContent>
         </Card>
 
@@ -432,10 +328,10 @@ export function CetakClient({
         </div>
       </div>
 
-      {/* Preview Sidebar (Sheet) — menggunakan lebar penting !sm:max-w-[620px] agar pas untuk lembar A5 */}
+      {/* Preview Sidebar (Sheet) — Menggunakan lebar 826px agar memuat lembar A4 secara utuh pada skala cetak aslinya */}
       <Sheet open={!!previewSiswa} onOpenChange={(v) => !v && setPreviewSiswa(null)}>
-        <SheetContent side="right" className="!sm:max-w-[620px] !max-w-full w-full p-0 flex flex-col h-full bg-slate-50 border-l border-slate-100">
-          <SheetHeader className="p-4 bg-white border-b border-slate-100 flex items-center justify-between flex-row">
+        <SheetContent side="right" className="!sm:max-w-[826px] !max-w-full w-full p-0 flex flex-col h-full bg-white border-l border-slate-100">
+          <SheetHeader className="p-4 bg-white border-b border-slate-100 flex items-center justify-between flex-row shrink-0">
             <div>
               <SheetTitle className="text-sm font-bold text-slate-800">Pratinjau Rapor A4</SheetTitle>
               <SheetDescription className="text-[11px] text-slate-400">
@@ -444,12 +340,10 @@ export function CetakClient({
             </div>
           </SheetHeader>
           
-          <div className="flex-1 overflow-auto p-4 sm:p-6 flex justify-center items-start">
+          <div className="flex-1 overflow-auto p-4 flex justify-center items-start bg-slate-50/50">
             {previewSiswa && (
-              <div className="rapor-preview-card">
+              <div className="rapor-preview-viewport shrink-0">
                 <RaporSheet
-                  ttd={ttd}
-                  tanggapan={tanggapan}
                   data={{
                     ...kop,
                     kelasNama,
@@ -463,27 +357,14 @@ export function CetakClient({
             )}
           </div>
 
-          <SheetFooter className="p-4 bg-white border-t border-slate-100 flex items-center justify-end gap-2">
+          <SheetFooter className="p-4 bg-white border-t border-slate-100 flex items-center justify-end shrink-0">
             <Button
               variant="outline"
               size="sm"
               onClick={() => setPreviewSiswa(null)}
-              className="h-10 text-xs font-semibold px-4 cursor-pointer"
+              className="h-10 text-xs font-semibold px-6 cursor-pointer"
             >
               Tutup
-            </Button>
-            <Button
-              variant="default"
-              size="sm"
-              onClick={() => {
-                if (previewSiswa) {
-                  cetakSatu(previewSiswa.siswaId);
-                }
-              }}
-              className="h-10 text-xs font-bold px-5 inline-flex items-center gap-1.5 cursor-pointer"
-            >
-              <Printer className="h-4 w-4" />
-              Cetak / Download PDF
             </Button>
           </SheetFooter>
         </SheetContent>
@@ -498,8 +379,6 @@ export function CetakClient({
             return s ? (
               <RaporSheet
                 key={s.siswaId}
-                ttd={ttd}
-                tanggapan={tanggapan}
                 data={{
                   ...kop,
                   kelasNama,
@@ -519,8 +398,6 @@ export function CetakClient({
           terpilih.map((s) => (
             <RaporSheet
               key={s.siswaId}
-              ttd={ttd}
-              tanggapan={tanggapan}
               data={{
                 ...kop,
                 kelasNama,
