@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, PenLine, FileText, CheckCircle2, AlertCircle, CircleDashed, Eye } from "lucide-react";
+import { ArrowRight, PenLine, CheckCircle2, AlertCircle, CircleDashed, Eye } from "lucide-react";
 import { and, asc, eq } from "drizzle-orm";
 
 import { db } from "@/lib/db";
