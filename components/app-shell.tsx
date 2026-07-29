@@ -128,16 +128,17 @@ function SidebarContent({
   );
 }
 
-function getBreadcrumbs(pathname: string) {
+function getBreadcrumbs(pathname: string, role: string) {
+  const grup = role === "admin" ? "Admin" : "Wali Kelas";
   if (pathname === "/dashboard") return ["Dashboard", "Ringkasan"];
-  if (pathname === "/pengisian") return ["Wali Kelas", "Pengisian Rapor"];
-  if (pathname === "/cetak") return ["Wali Kelas", "Cetak Rapor"];
-  if (pathname === "/rekap") return ["Wali Kelas", "Rekap Semester"];
+  if (pathname === "/pengisian") return [grup, "Pengisian Rapor"];
+  if (pathname === "/cetak") return [grup, "Cetak Rapor"];
+  if (pathname === "/rekap") return [grup, "Rekap Semester"];
   if (pathname === "/admin/guru") return ["Admin", "Data Guru"];
   if (pathname === "/admin/kelas") return ["Admin", "Data Kelas"];
   if (pathname === "/admin/siswa") return ["Admin", "Data Siswa"];
   if (pathname === "/admin/pengaturan") return ["Admin", "Pengaturan"];
-  if (pathname.startsWith("/siswa/")) return ["Wali Kelas", "Riwayat Siswa"];
+  if (pathname.startsWith("/siswa/")) return [grup, "Riwayat Siswa"];
   return ["Menu"];
 }
 
@@ -226,7 +227,7 @@ export function AppShell({
             
             {/* Structured Page Path (Breadcrumbs) */}
             <div className="flex items-center gap-1.5 text-xs font-semibold">
-              {getBreadcrumbs(pathname).map((crumb, idx, arr) => (
+              {getBreadcrumbs(pathname, user.role).map((crumb, idx, arr) => (
                 <div key={crumb} className="flex items-center gap-1.5">
                   {idx > 0 && <span className="text-slate-300 font-normal">/</span>}
                   <span

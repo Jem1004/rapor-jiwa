@@ -1,14 +1,21 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { and, eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { kelas, siswa } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { getTahunAktif } from "@/lib/db/queries/tahun-ajaran";
 import { kelasSchema } from "@/lib/validation";
-import { FormState, gagal, sukses, zodErrors } from "./util";
+import {
+  BulkGagal,
+  BulkResult,
+  FormState,
+  gagal,
+  sukses,
+  zodErrors,
+} from "./util";
 
 export async function buatKelas(
   _prev: FormState,
@@ -99,4 +106,51 @@ export async function hapusKelas(id: string): Promise<FormState> {
   await db.delete(kelas).where(eq(kelas.id, id));
   revalidatePath("/admin/kelas");
   return sukses("Kelas dihapus.");
+}
+
+// ---------------- Aksi massal ----------------
+export async function hapusKelasBanyak(ids: string[]): Promise<BulkResult> {
+  await requireAdmin();
+
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return gagal("Tidak ada kelas yang dipilih.");
+  }
+
+  const rows = await db
+    .select({ id: kelas.id, nama: kelas.nama })
+    .from(kelas)
+    .where(inArray(kelas.id, ids));
+
+  const siswaRows = await db
+    .select({ kelasId: siswa.kelasId })
+    .from(siswa)
+    .where(inArray(siswa.kelasId, ids));
+  const punyaSiswa = new Set(siswaRows.map((r) => r.kelasId));
+
+  const bisaHapus = rows.filter((r) => !punyaSiswa.has(r.id));
+  const gagalList: BulkGagal[] = rows
+    .filter((r) => punyaSiswa.has(r.id))
+    .map((r) => ({ id: r.id, nama: r.nama, pesan: "Masih memiliki siswa." }));
+
+  if (bisaHapus.length > 0) {
+    await db.delete(kelas).where(
+      inArray(
+        kelas.id,
+        bisaHapus.map((r) => r.id)
+      )
+    );
+    revalidatePath("/admin/kelas");
+    revalidatePath("/admin/guru");
+  }
+
+  return {
+    ok: gagalList.length === 0,
+    message:
+      gagalList.length === 0
+        ? `${bisaHapus.length} kelas dihapus.`
+        : `${bisaHapus.length} kelas dihapus, ${gagalList.length} dilewati (masih ada siswa).`,
+    diproses: ids.length,
+    berhasil: bisaHapus.length,
+    gagal: gagalList,
+  };
 }

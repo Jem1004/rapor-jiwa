@@ -40,3 +40,10 @@ export async function requireWaliKelas(): Promise<SesiUser> {
   if (user.role !== "wali_kelas") redirect("/dashboard");
   return user;
 }
+
+/** Wajib admin atau wali kelas (untuk layar yang boleh diakses keduanya). */
+export async function requireAdminOrWali(): Promise<SesiUser> {
+  const user = await requireUser();
+  if (user.role !== "admin" && user.role !== "wali_kelas") redirect("/dashboard");
+  return user;
+}

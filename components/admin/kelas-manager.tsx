@@ -11,7 +11,12 @@ import {
   Trash2,
 } from "lucide-react";
 
-import { buatKelas, ubahKelas, hapusKelas } from "@/lib/actions/kelas";
+import {
+  buatKelas,
+  ubahKelas,
+  hapusKelas,
+  hapusKelasBanyak,
+} from "@/lib/actions/kelas";
 import type { FormState } from "@/lib/actions/util";
 import type { KelasRow } from "@/lib/db/queries/kelas";
 import { useActionToast } from "@/components/use-action-toast";
@@ -115,6 +120,7 @@ export function KelasManager({
   const [tambahOpen, setTambahOpen] = useState(false);
   const [edit, setEdit] = useState<KelasRow | null>(null);
   const [pending, startTransition] = useTransition();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   function hapus(k: KelasRow) {
     if (!confirm(`Hapus kelas ${k.nama}?`)) return;
@@ -122,6 +128,38 @@ export function KelasManager({
       const res = await hapusKelas(k.id);
       if (res.ok) toast.success(res.message);
       else toast.error(res.message ?? "Gagal menghapus.");
+    });
+  }
+
+  function toggleSelect(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSelectAll() {
+    setSelected((prev) => {
+      const semuaTerpilih = daftar.length > 0 && daftar.every((k) => prev.has(k.id));
+      const next = new Set(prev);
+      for (const k of daftar) {
+        if (semuaTerpilih) next.delete(k.id);
+        else next.add(k.id);
+      }
+      return next;
+    });
+  }
+
+  function bulkHapus() {
+    if (selected.size === 0) return;
+    if (!confirm(`Hapus ${selected.size} kelas terpilih?`)) return;
+    startTransition(async () => {
+      const res = await hapusKelasBanyak(Array.from(selected));
+      if (res.ok) toast.success(res.message ?? "Berhasil dihapus.");
+      else toast.warning(res.message ?? "Sebagian gagal dihapus.");
+      setSelected(new Set());
     });
   }
 
@@ -171,11 +209,45 @@ export function KelasManager({
         </div>
       ) : (
         <>
+          {selected.size > 0 ? (
+            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-4 py-2.5">
+              <span className="text-xs font-semibold text-foreground tabular-nums">
+                {selected.size} kelas dipilih
+              </span>
+              <div className="flex-1" />
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 rounded-md text-xs text-destructive hover:text-destructive"
+                disabled={pending}
+                onClick={bulkHapus}
+              >
+                Hapus
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8 rounded-md text-xs"
+                onClick={() => setSelected(new Set())}
+              >
+                Batal
+              </Button>
+            </div>
+          ) : null}
           {/* Desktop Table View */}
           <div className="hidden sm:block border border-border/40 shadow-sm rounded-lg bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-10 px-4">
+                    <input
+                      type="checkbox"
+                      aria-label="Pilih semua"
+                      checked={daftar.length > 0 && daftar.every((k) => selected.has(k.id))}
+                      onChange={toggleSelectAll}
+                      className="h-4 w-4 rounded border-slate-300 accent-[color:var(--primary)]"
+                    />
+                  </TableHead>
                   <TableHead className="px-4">Nama Kelas</TableHead>
                   <TableHead>Wali Kelas</TableHead>
                   <TableHead>Jumlah Siswa</TableHead>
@@ -185,6 +257,15 @@ export function KelasManager({
               <TableBody>
                 {daftar.map((k) => (
                   <TableRow key={k.id} className="h-11">
+                    <TableCell className="px-4">
+                      <input
+                        type="checkbox"
+                        aria-label={`Pilih ${k.nama}`}
+                        checked={selected.has(k.id)}
+                        onChange={() => toggleSelect(k.id)}
+                        className="h-4 w-4 rounded border-slate-300 accent-[color:var(--primary)]"
+                      />
+                    </TableCell>
                     <TableCell className="font-semibold px-4 text-sm">{k.nama}</TableCell>
                     <TableCell className="text-muted-foreground text-xs">{k.waliNama ?? "—"}</TableCell>
                     <TableCell className="text-muted-foreground text-xs">{k.jumlahSiswa} siswa</TableCell>
@@ -221,11 +302,20 @@ export function KelasManager({
           <div className="block sm:hidden border border-border rounded-md bg-card divide-y divide-border overflow-hidden">
             {daftar.map((k) => (
               <div key={k.id} className="p-3 flex items-center justify-between gap-3 bg-card">
-                <div className="min-w-0">
-                  <p className="font-semibold text-foreground text-sm truncate">{k.nama}</p>
-                  <p className="text-xs text-muted-foreground truncate">
-                    {k.waliNama ?? "Tanpa wali"} · {k.jumlahSiswa} siswa
-                  </p>
+                <div className="flex items-center gap-3 min-w-0">
+                  <input
+                    type="checkbox"
+                    aria-label={`Pilih ${k.nama}`}
+                    checked={selected.has(k.id)}
+                    onChange={() => toggleSelect(k.id)}
+                    className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[color:var(--primary)]"
+                  />
+                  <div className="min-w-0">
+                    <p className="font-semibold text-foreground text-sm truncate">{k.nama}</p>
+                    <p className="text-xs text-muted-foreground truncate">
+                      {k.waliNama ?? "Tanpa wali"} · {k.jumlahSiswa} siswa
+                    </p>
+                  </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <Button

@@ -58,20 +58,18 @@ export default async function SiswaTimelinePage({
         title="Riwayat Rapor Jiwa"
         description="Jejak rekam catatan perkembangan karakter siswa dari bulan ke bulan."
         action={
-          user.role !== "admin" ? (
-            <Button
-              className="h-10 px-5 text-xs font-bold rounded-xl cursor-pointer"
-              nativeButton={false}
-              render={
-                <Link
-                  href={`/pengisian?kelas=${siswa.kelasId}&bulan=${now.bulan}&tahun=${now.tahun}`}
-                />
-              }
-            >
-              <PenLine className="h-4 w-4 mr-1.5" />
-              Isi bulan ini
-            </Button>
-          ) : undefined
+          <Button
+            className="h-10 px-5 text-xs font-bold rounded-xl cursor-pointer"
+            nativeButton={false}
+            render={
+              <Link
+                href={`/pengisian?kelas=${siswa.kelasId}&bulan=${now.bulan}&tahun=${now.tahun}&siswa=${siswa.id}`}
+              />
+            }
+          >
+            <PenLine className="h-4 w-4 mr-1.5" />
+            Isi bulan ini
+          </Button>
         }
       />
 

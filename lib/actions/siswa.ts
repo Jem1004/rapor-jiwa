@@ -1,14 +1,14 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
+import { eq, inArray } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { kelas, raporJiwa, siswa } from "@/lib/db/schema";
+import { kelas, siswa } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth-helpers";
 import { getTahunAktif } from "@/lib/db/queries/tahun-ajaran";
 import { siswaSchema, siswaImportRowSchema } from "@/lib/validation";
-import { FormState, gagal, sukses, zodErrors } from "./util";
+import { BulkResult, FormState, gagal, sukses, zodErrors } from "./util";
 
 function normJk(v: string): "L" | "P" | null {
   return v === "L" || v === "P" ? v : null;
@@ -82,21 +82,59 @@ export async function ubahSiswa(
 export async function hapusSiswa(id: string): Promise<FormState> {
   await requireAdmin();
 
-  const [adaRapor] = await db
-    .select({ id: raporJiwa.id })
-    .from(raporJiwa)
-    .where(eq(raporJiwa.siswaId, id))
-    .limit(1);
-  if (adaRapor) {
-    return gagal(
-      "Siswa sudah memiliki Rapor Jiwa. Nonaktifkan saja agar riwayat tetap tersimpan."
-    );
-  }
-
+  // Menghapus siswa juga menghapus seluruh riwayat Rapor Jiwa-nya
+  // (rapor_jiwa & rapor_jiwa_item ikut terhapus lewat ON DELETE CASCADE).
   await db.delete(siswa).where(eq(siswa.id, id));
   revalidatePath("/admin/siswa");
   revalidatePath("/admin/kelas");
-  return sukses("Siswa dihapus.");
+  return sukses("Siswa dan seluruh riwayat Rapor Jiwa-nya dihapus.");
+}
+
+// ---------------- Aksi massal ----------------
+export async function hapusSiswaBanyak(ids: string[]): Promise<BulkResult> {
+  await requireAdmin();
+
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return gagal("Tidak ada siswa yang dipilih.");
+  }
+
+  const rows = await db
+    .select({ id: siswa.id, nama: siswa.nama })
+    .from(siswa)
+    .where(inArray(siswa.id, ids));
+
+  // Menghapus siswa juga menghapus seluruh riwayat Rapor Jiwa-nya
+  // (rapor_jiwa & rapor_jiwa_item ikut terhapus lewat ON DELETE CASCADE).
+  await db.delete(siswa).where(inArray(siswa.id, ids));
+  revalidatePath("/admin/siswa");
+  revalidatePath("/admin/kelas");
+
+  return {
+    ok: true,
+    message: `${rows.length} siswa dan seluruh riwayat Rapor Jiwa-nya dihapus.`,
+    diproses: ids.length,
+    berhasil: rows.length,
+    gagal: [],
+  };
+}
+
+export async function ubahAktifSiswaBanyak(
+  ids: string[],
+  aktif: boolean
+): Promise<FormState> {
+  await requireAdmin();
+
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return gagal("Tidak ada siswa yang dipilih.");
+  }
+
+  await db.update(siswa).set({ aktif }).where(inArray(siswa.id, ids));
+
+  revalidatePath("/admin/siswa");
+  revalidatePath("/admin/kelas");
+  return sukses(
+    `${ids.length} siswa ${aktif ? "diaktifkan" : "dinonaktifkan"}.`
+  );
 }
 
 // ---------------- Import CSV/Excel ----------------

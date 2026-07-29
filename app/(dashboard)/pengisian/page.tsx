@@ -1,8 +1,9 @@
 import { PenLine } from "lucide-react";
 
-import { requireWaliKelas } from "@/lib/auth-helpers";
+import { requireAdminOrWali } from "@/lib/auth-helpers";
 import { getTahunAktif } from "@/lib/db/queries/tahun-ajaran";
 import { getKelasWali, getEntriKelasPeriode } from "@/lib/db/queries/rapor";
+import { opsiKelasTahunAktif } from "@/lib/db/queries/kelas";
 import { listSiswaKelas } from "@/lib/db/queries/siswa";
 import { listElemenTersedia, getElemenMap } from "@/lib/db/queries/elemen";
 import {
@@ -13,6 +14,7 @@ import {
 import { periodeBerjalan, labelPeriode } from "@/lib/dates";
 import { PageHeader } from "@/components/page-header";
 import { PeriodeControls } from "@/components/pengisian/periode-controls";
+import { ImportIsianDialog } from "@/components/pengisian/import-isian-dialog";
 import {
   PengisianClient,
   type EntriAwal,
@@ -43,7 +45,7 @@ export default async function PengisianPage({
 }: {
   searchParams: Promise<{ kelas?: string; bulan?: string; tahun?: string; siswa?: string }>;
 }) {
-  const user = await requireWaliKelas();
+  const user = await requireAdminOrWali();
   const tahun = await getTahunAktif();
   if (!tahun) {
     return (
@@ -54,9 +56,18 @@ export default async function PengisianPage({
     );
   }
 
-  const kelasWali = await getKelasWali(user.id, tahun.id);
-  if (kelasWali.length === 0) {
-    return (
+  // Admin boleh mengisi siswa di kelas manapun; wali kelas hanya kelasnya sendiri.
+  const kelasList =
+    user.role === "admin"
+      ? await opsiKelasTahunAktif()
+      : await getKelasWali(user.id, tahun.id);
+  if (kelasList.length === 0) {
+    return user.role === "admin" ? (
+      <Kosong
+        judul="Belum ada kelas"
+        isi="Buat kelas terlebih dahulu di menu Kelas sebelum mengisi Rapor Jiwa."
+      />
+    ) : (
       <Kosong
         judul="Anda belum mengampu kelas"
         isi="Admin sekolah belum menetapkan Anda sebagai wali kelas pada tahun ajaran ini."
@@ -67,8 +78,8 @@ export default async function PengisianPage({
   const sp = await searchParams;
   const now = periodeBerjalan();
   const kelasId =
-    kelasWali.find((k) => k.id === sp.kelas)?.id ?? kelasWali[0].id;
-  const kelasNama = kelasWali.find((k) => k.id === kelasId)!.nama;
+    kelasList.find((k) => k.id === sp.kelas)?.id ?? kelasList[0].id;
+  const kelasNama = kelasList.find((k) => k.id === kelasId)!.nama;
   const bulan = Math.min(Math.max(Number(sp.bulan) || now.bulan, 1), 12);
   const tahunNum = Number(sp.tahun) || now.tahun;
   const initialSiswaId = sp.siswa || "";
@@ -115,7 +126,7 @@ export default async function PengisianPage({
     }
   }
 
-  const opsiKelas = kelasWali.map((k) => ({ value: k.id, label: k.nama }));
+  const opsiKelas = kelasList.map((k) => ({ value: k.id, label: k.nama }));
 
   return (
     <div>
@@ -123,12 +134,27 @@ export default async function PengisianPage({
         title="Pengisian Rapor Jiwa"
         description={`${kelasNama} · ${labelPeriode(bulan, tahunNum)}`}
         action={
-          <PeriodeControls
-            kelasId={kelasId}
-            bulan={bulan}
-            tahun={tahunNum}
-            opsiKelas={opsiKelas}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <ImportIsianDialog
+              kelasId={kelasId}
+              kelasNama={kelasNama}
+              bulan={bulan}
+              tahun={tahunNum}
+              siswa={daftarSiswa.map((s) => ({
+                id: s.id,
+                nama: s.nama,
+                nisn: s.nisn,
+              }))}
+              elemen={elemenList}
+              kodeDefault={elemenTersedia.map((e) => e.kode)}
+            />
+            <PeriodeControls
+              kelasId={kelasId}
+              bulan={bulan}
+              tahun={tahunNum}
+              opsiKelas={opsiKelas}
+            />
+          </div>
         }
       />
       <PengisianClient

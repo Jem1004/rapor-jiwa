@@ -13,7 +13,13 @@ import {
   UserRound,
 } from "lucide-react";
 
-import { buatSiswa, ubahSiswa, hapusSiswa } from "@/lib/actions/siswa";
+import {
+  buatSiswa,
+  ubahSiswa,
+  hapusSiswa,
+  hapusSiswaBanyak,
+  ubahAktifSiswaBanyak,
+} from "@/lib/actions/siswa";
 import type { SiswaRow } from "@/lib/db/queries/siswa";
 import type { Opsi } from "@/components/form-select";
 import { SiswaForm } from "@/components/admin/siswa-form";
@@ -52,6 +58,7 @@ export function SiswaManager({
   const [edit, setEdit] = useState<SiswaRow | null>(null);
   const [q, setQ] = useState("");
   const [pending, startTransition] = useTransition();
+  const [selected, setSelected] = useState<Set<string>>(new Set());
 
   const terfilter = useMemo(() => {
     if (!kelasDipilih) return [];
@@ -73,11 +80,64 @@ export function SiswaManager({
   }, [terfilter, kelasDipilih, opsiKelas]);
 
   function hapus(s: SiswaRow) {
-    if (!confirm(`Hapus siswa ${s.nama}?`)) return;
+    if (
+      !confirm(
+        `Hapus siswa ${s.nama}? Seluruh riwayat Rapor Jiwa siswa ini akan ikut terhapus permanen.`
+      )
+    )
+      return;
     startTransition(async () => {
       const res = await hapusSiswa(s.id);
       if (res.ok) toast.success(res.message);
       else toast.error(res.message ?? "Gagal menghapus.");
+    });
+  }
+
+  function toggleSelect(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSelectAll() {
+    setSelected((prev) => {
+      const semuaTerpilih =
+        terfilter.length > 0 && terfilter.every((s) => prev.has(s.id));
+      const next = new Set(prev);
+      for (const s of terfilter) {
+        if (semuaTerpilih) next.delete(s.id);
+        else next.add(s.id);
+      }
+      return next;
+    });
+  }
+
+  function bulkHapus() {
+    if (selected.size === 0) return;
+    if (
+      !confirm(
+        `Hapus ${selected.size} siswa terpilih? Seluruh riwayat Rapor Jiwa mereka akan ikut terhapus permanen.`
+      )
+    )
+      return;
+    startTransition(async () => {
+      const res = await hapusSiswaBanyak(Array.from(selected));
+      if (res.ok) toast.success(res.message ?? "Berhasil dihapus.");
+      else toast.warning(res.message ?? "Sebagian gagal dihapus.");
+      setSelected(new Set());
+    });
+  }
+
+  function bulkAktif(aktif: boolean) {
+    if (selected.size === 0) return;
+    startTransition(async () => {
+      const res = await ubahAktifSiswaBanyak(Array.from(selected), aktif);
+      if (res.ok) toast.success(res.message ?? "Berhasil.");
+      else toast.error(res.message ?? "Gagal.");
+      setSelected(new Set());
     });
   }
 
@@ -178,6 +238,7 @@ export function SiswaManager({
             onClick={() => {
               setKelasDipilih(null);
               setQ("");
+              setSelected(new Set());
             }}
             className="h-10 rounded-xl text-xs font-semibold px-4"
           >
@@ -192,6 +253,7 @@ export function SiswaManager({
               onChange={(e) => {
                 setKelasDipilih(e.target.value);
                 setQ("");
+                setSelected(new Set());
               }}
               className="h-10 rounded-xl border border-slate-200 bg-card px-3 text-xs font-bold text-slate-700 outline-none focus:border-primary"
             >
@@ -256,6 +318,49 @@ export function SiswaManager({
         </div>
       ) : (
         <div className="grid gap-6">
+          {selected.size > 0 ? (
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-4 py-2.5">
+              <span className="text-xs font-semibold text-foreground tabular-nums">
+                {selected.size} siswa dipilih
+              </span>
+              <div className="flex-1" />
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 rounded-md text-xs"
+                disabled={pending}
+                onClick={() => bulkAktif(true)}
+              >
+                Aktifkan
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 rounded-md text-xs"
+                disabled={pending}
+                onClick={() => bulkAktif(false)}
+              >
+                Nonaktifkan
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 rounded-md text-xs text-destructive hover:text-destructive"
+                disabled={pending}
+                onClick={bulkHapus}
+              >
+                Hapus
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8 rounded-md text-xs"
+                onClick={() => setSelected(new Set())}
+              >
+                Batal
+              </Button>
+            </div>
+          ) : null}
           {grup.map(([kelasNama, list]) => (
             <div key={kelasNama} className="space-y-2">
               <div className="flex items-baseline gap-2">
@@ -264,12 +369,24 @@ export function SiswaManager({
                 </h2>
                 <span className="text-xs text-muted-foreground tabular-nums">({list.length} siswa)</span>
               </div>
-              
+
               {/* Desktop Table View */}
               <div className="hidden sm:block border border-border/40 shadow-sm rounded-lg bg-card overflow-hidden">
                 <Table>
                   <TableHeader>
                     <TableRow>
+                      <TableHead className="w-10 px-4">
+                        <input
+                          type="checkbox"
+                          aria-label="Pilih semua"
+                          checked={
+                            terfilter.length > 0 &&
+                            terfilter.every((s) => selected.has(s.id))
+                          }
+                          onChange={toggleSelectAll}
+                          className="h-4 w-4 rounded border-slate-300 accent-[color:var(--primary)]"
+                        />
+                      </TableHead>
                       <TableHead className="px-4">Nama</TableHead>
                       <TableHead>NISN</TableHead>
                       <TableHead>L/P</TableHead>
@@ -280,6 +397,15 @@ export function SiswaManager({
                   <TableBody>
                     {list.map((s) => (
                       <TableRow key={s.id} className="h-11">
+                        <TableCell className="px-4">
+                          <input
+                            type="checkbox"
+                            aria-label={`Pilih ${s.nama}`}
+                            checked={selected.has(s.id)}
+                            onChange={() => toggleSelect(s.id)}
+                            className="h-4 w-4 rounded border-slate-300 accent-[color:var(--primary)]"
+                          />
+                        </TableCell>
                         <TableCell className="font-semibold px-4 text-sm">
                           {s.nama}
                         </TableCell>
@@ -339,7 +465,15 @@ export function SiswaManager({
               <div className="block sm:hidden border border-border rounded-md bg-card divide-y divide-border overflow-hidden">
                 {list.map((s) => (
                   <div key={s.id} className="p-3 flex items-center justify-between gap-3 bg-card">
-                    <div className="min-w-0">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <input
+                        type="checkbox"
+                        aria-label={`Pilih ${s.nama}`}
+                        checked={selected.has(s.id)}
+                        onChange={() => toggleSelect(s.id)}
+                        className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[color:var(--primary)]"
+                      />
+                      <div className="min-w-0">
                       <p className="font-semibold text-foreground text-sm truncate">
                         {s.nama}
                         {!s.aktif && <span className="text-[10px] text-muted-foreground ml-1.5">(nonaktif)</span>}
@@ -348,6 +482,7 @@ export function SiswaManager({
                         {s.nisn ? `NISN ${s.nisn}` : "NISN —"}
                         {s.jenisKelamin ? ` · ${s.jenisKelamin === "L" ? "Laki-laki" : "Perempuan"}` : ""}
                       </p>
+                      </div>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
                       <Button

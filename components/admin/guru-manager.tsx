@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useState, useTransition } from "react";
 import { useFormStatus } from "react-dom";
+import { toast } from "sonner";
 import {
   KeyRound,
   Loader2,
@@ -14,6 +15,7 @@ import {
   buatGuru,
   ubahGuru,
   resetPasswordGuru,
+  ubahAktifGuruBanyak,
 } from "@/lib/actions/guru";
 import type { FormState } from "@/lib/actions/util";
 import type { GuruRow } from "@/lib/db/queries/guru";
@@ -57,6 +59,39 @@ export function GuruManager({ daftar }: { daftar: GuruRow[] }) {
   const [tambahOpen, setTambahOpen] = useState(false);
   const [edit, setEdit] = useState<GuruRow | null>(null);
   const [reset, setReset] = useState<GuruRow | null>(null);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [pending, startTransition] = useTransition();
+
+  function toggleSelect(id: string) {
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
+
+  function toggleSelectAll() {
+    setSelected((prev) => {
+      const semuaTerpilih = daftar.length > 0 && daftar.every((g) => prev.has(g.id));
+      const next = new Set(prev);
+      for (const g of daftar) {
+        if (semuaTerpilih) next.delete(g.id);
+        else next.add(g.id);
+      }
+      return next;
+    });
+  }
+
+  function bulkAktif(aktif: boolean) {
+    if (selected.size === 0) return;
+    startTransition(async () => {
+      const res = await ubahAktifGuruBanyak(Array.from(selected), aktif);
+      if (res.ok) toast.success(res.message ?? "Berhasil.");
+      else toast.error(res.message ?? "Gagal.");
+      setSelected(new Set());
+    });
+  }
 
   // States for form actions
   const [tambahState, tambahAction] = useActionState<FormState, FormData>(buatGuru, {});
@@ -95,11 +130,54 @@ export function GuruManager({ daftar }: { daftar: GuruRow[] }) {
         </div>
       ) : (
         <>
+          {selected.size > 0 ? (
+            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 px-4 py-2.5">
+              <span className="text-xs font-semibold text-foreground tabular-nums">
+                {selected.size} guru dipilih
+              </span>
+              <div className="flex-1" />
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 rounded-md text-xs"
+                disabled={pending}
+                onClick={() => bulkAktif(true)}
+              >
+                Aktifkan
+              </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="h-8 rounded-md text-xs"
+                disabled={pending}
+                onClick={() => bulkAktif(false)}
+              >
+                Nonaktifkan
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-8 rounded-md text-xs"
+                onClick={() => setSelected(new Set())}
+              >
+                Batal
+              </Button>
+            </div>
+          ) : null}
           {/* Desktop Table View */}
           <div className="hidden sm:block border border-border/40 shadow-sm rounded-lg bg-card overflow-hidden">
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-10 px-4">
+                    <input
+                      type="checkbox"
+                      aria-label="Pilih semua"
+                      checked={daftar.length > 0 && daftar.every((g) => selected.has(g.id))}
+                      onChange={toggleSelectAll}
+                      className="h-4 w-4 rounded border-slate-300 accent-[color:var(--primary)]"
+                    />
+                  </TableHead>
                   <TableHead className="px-4">Nama Lengkap</TableHead>
                   <TableHead>Username</TableHead>
                   <TableHead>Kelas Diampu</TableHead>
@@ -110,6 +188,15 @@ export function GuruManager({ daftar }: { daftar: GuruRow[] }) {
               <TableBody>
                 {daftar.map((g) => (
                   <TableRow key={g.id} className="h-11">
+                    <TableCell className="px-4">
+                      <input
+                        type="checkbox"
+                        aria-label={`Pilih ${g.nama}`}
+                        checked={selected.has(g.id)}
+                        onChange={() => toggleSelect(g.id)}
+                        className="h-4 w-4 rounded border-slate-300 accent-[color:var(--primary)]"
+                      />
+                    </TableCell>
                     <TableCell className="font-semibold px-4 text-sm">{g.nama}</TableCell>
                     <TableCell className="text-muted-foreground text-xs">@{g.username}</TableCell>
                     <TableCell className="text-muted-foreground text-xs">
@@ -158,6 +245,14 @@ export function GuruManager({ daftar }: { daftar: GuruRow[] }) {
           <div className="block sm:hidden border border-border rounded-md bg-card divide-y divide-border overflow-hidden">
             {daftar.map((g) => (
               <div key={g.id} className="p-3 flex items-center justify-between gap-3 bg-card">
+                <div className="flex items-center gap-3 min-w-0">
+                <input
+                  type="checkbox"
+                  aria-label={`Pilih ${g.nama}`}
+                  checked={selected.has(g.id)}
+                  onChange={() => toggleSelect(g.id)}
+                  className="h-4 w-4 shrink-0 rounded border-slate-300 accent-[color:var(--primary)]"
+                />
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <p className="font-semibold text-foreground text-sm truncate">{g.nama}</p>
@@ -168,6 +263,7 @@ export function GuruManager({ daftar }: { daftar: GuruRow[] }) {
                   <p className="text-xs text-muted-foreground truncate">
                     @{g.username} · {g.kelasDiampu.length ? g.kelasDiampu.join(", ") : "Belum mengampu"}
                   </p>
+                </div>
                 </div>
                 <div className="flex items-center gap-1 shrink-0">
                   <Button

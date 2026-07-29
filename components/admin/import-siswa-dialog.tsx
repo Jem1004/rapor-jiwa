@@ -27,8 +27,11 @@ import {
 
 type ParsedRow = ImportRowInput & { _baris: number };
 
+// Buang semua karakter selain huruf/angka (spasi, underscore, tanda kurung,
+// garis miring, dst.) agar header deskriptif seperti "Nama Siswa" atau
+// "Jenis Kelamin (L/P)" tetap bisa dikenali, bukan hanya header polos.
 function normKey(k: string): string {
-  return k.toLowerCase().replace(/[\s_]+/g, "");
+  return k.toLowerCase().replace(/[^a-z0-9]+/g, "");
 }
 
 function mapRow(obj: Record<string, unknown>): ImportRowInput {
@@ -36,11 +39,15 @@ function mapRow(obj: Record<string, unknown>): ImportRowInput {
   for (const [key, val] of Object.entries(obj)) {
     const nk = normKey(key);
     const v = val == null ? "" : String(val).trim();
-    if (nk === "nama") out.nama = v;
-    else if (nk === "nisn") out.nisn = v;
-    else if (["jeniskelamin", "jk", "kelamin", "gender", "lp"].includes(nk))
+    if (nk.includes("kelamin") || nk === "jk" || nk.includes("gender") || nk === "lp") {
       out.jenisKelamin = v;
-    else if (nk === "kelas") out.kelas = v;
+    } else if (nk.includes("nisn")) {
+      out.nisn = v;
+    } else if (nk.includes("nama")) {
+      out.nama = v;
+    } else if (nk.includes("kelas")) {
+      out.kelas = v;
+    }
   }
   return out;
 }

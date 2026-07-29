@@ -23,3 +23,12 @@ export function gagal(message: string, errors?: Record<string, string>): FormSta
 export function sukses(message?: string): FormState {
   return { ok: true, message };
 }
+
+/** Baris yang dilewati saat aksi massal (mis. dihapus banyak sekaligus). */
+export type BulkGagal = { id: string; nama: string; pesan: string };
+
+export type BulkResult = FormState & {
+  diproses?: number;
+  berhasil?: number;
+  gagal?: BulkGagal[];
+};

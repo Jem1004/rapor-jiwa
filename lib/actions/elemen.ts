@@ -141,6 +141,35 @@ export async function ubahElemenKustom(
 }
 
 /**
+ * Hapus permanen elemen kustom (admin, atau pembuatnya sendiri).
+ *
+ * Catatan: rapor_jiwa_item.elemen hanya berupa kode teks (bukan foreign key),
+ * jadi entri lama yang sudah ditulis TIDAK ikut terhapus dan tidak akan error —
+ * tapi label/deskripsi elemen itu tidak lagi bisa ditampilkan di rapor/riwayat
+ * lama (jatuh ke kode mentah). Gunakan nonaktifkan bila ingin riwayat lama
+ * tetap tampil rapi dengan nama elemennya.
+ */
+export async function hapusElemenKustom(id: string): Promise<FormState> {
+  const user = await requireUser();
+
+  const [ada] = await db
+    .select()
+    .from(elemenKustom)
+    .where(eq(elemenKustom.id, id))
+    .limit(1);
+  if (!ada) return gagal("Elemen tidak ditemukan.");
+  if (user.role !== "admin" && ada.dibuatOleh !== user.id) {
+    return gagal("Anda tidak berhak menghapus elemen ini.");
+  }
+
+  await db.delete(elemenKustom).where(eq(elemenKustom.id, id));
+
+  revalidatePath("/pengisian");
+  revalidatePath("/admin/pengaturan");
+  return sukses(`Elemen "${ada.label}" dihapus.`);
+}
+
+/**
  * Aktif/nonaktifkan elemen kustom (khusus admin).
  * Nonaktif = tidak bisa dipilih lagi, tapi riwayat entri lama tetap terbaca.
  */

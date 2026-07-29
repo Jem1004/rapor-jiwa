@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 
 import { db } from "@/lib/db";
@@ -102,4 +102,26 @@ export async function resetPasswordGuru(
 
   revalidatePath("/admin/guru");
   return sukses("Kata sandi berhasil diganti.");
+}
+
+// ---------------- Aksi massal ----------------
+export async function ubahAktifGuruBanyak(
+  ids: string[],
+  aktif: boolean
+): Promise<FormState> {
+  await requireAdmin();
+
+  if (!Array.isArray(ids) || ids.length === 0) {
+    return gagal("Tidak ada guru yang dipilih.");
+  }
+
+  await db
+    .update(users)
+    .set({ aktif })
+    .where(and(inArray(users.id, ids), eq(users.role, "wali_kelas")));
+
+  revalidatePath("/admin/guru");
+  return sukses(
+    `${ids.length} akun guru ${aktif ? "diaktifkan" : "dinonaktifkan"}.`
+  );
 }

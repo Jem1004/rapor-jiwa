@@ -2,12 +2,20 @@
 
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
-import { CircleOff, CircleCheck, Loader2, Pencil, Plus } from "lucide-react";
+import {
+  CircleOff,
+  CircleCheck,
+  Loader2,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 
 import {
   buatElemenKustom,
   ubahElemenKustom,
   setAktifElemenKustom,
+  hapusElemenKustom,
 } from "@/lib/actions/elemen";
 import type { ElemenKustomRow } from "@/lib/db/queries/elemen";
 import { cn } from "@/lib/utils";
@@ -170,6 +178,20 @@ export function ElemenKustomPanel({ daftar }: { daftar: ElemenKustomRow[] }) {
     });
   }
 
+  function hapus(row: ElemenKustomRow) {
+    if (
+      !confirm(
+        `Hapus elemen "${row.label}"? Rapor lama yang sudah memakai elemen ini tetap tersimpan, tapi akan menampilkan kode mentah, bukan nama elemen. Gunakan "Nonaktifkan" bila ingin riwayat lama tetap tampil rapi.`
+      )
+    )
+      return;
+    startTransition(async () => {
+      const res = await hapusElemenKustom(row.id);
+      if (res.ok) toast.success(res.message);
+      else toast.error(res.message ?? "Gagal menghapus.");
+    });
+  }
+
   return (
     <Card className="border border-border/40 shadow-sm rounded-lg">
       <CardHeader className="pb-3 flex flex-row items-start justify-between gap-3 space-y-0">
@@ -273,6 +295,17 @@ export function ElemenKustomPanel({ daftar }: { daftar: ElemenKustomRow[] }) {
                       <CircleCheck className="h-3.5 w-3.5" />
                     )}
                     {el.aktif ? "Nonaktifkan" : "Aktifkan"}
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    className="h-8 w-8 rounded-md text-muted-foreground hover:text-destructive"
+                    onClick={() => hapus(el)}
+                    disabled={pending}
+                    aria-label={`Hapus elemen ${el.label}`}
+                    title="Hapus permanen"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
                   </Button>
                 </div>
               </li>
