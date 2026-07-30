@@ -1,10 +1,5 @@
 import { z } from "zod";
-import {
-  MIN_ELEMEN,
-  MAX_ELEMEN,
-  MIN_MOMEN,
-  MIN_TEKS_POSITIF,
-} from "@/lib/domain";
+import { MIN_ELEMEN, MAX_ELEMEN, MIN_TEKS_POSITIF } from "@/lib/domain";
 
 const teksTrim = (v: unknown) => (typeof v === "string" ? v.trim() : v);
 
@@ -142,19 +137,11 @@ export type RaporDraftInput = z.infer<typeof raporDraftSchema>;
 
 /**
  * Validasi ketat untuk "Tandai Final" (PRD 3.2 & 9.3).
- * - momen spesifik >= 20 karakter
+ * - momen spesifik opsional — boleh dikosongkan, entri tetap bisa final & dicetak
  * - minimal 2 elemen terpilih
  * - setiap elemen: teks positif >= 15 karakter
  */
 export const raporFinalSchema = raporDraftSchema.superRefine((data, ctx) => {
-  if (data.momenSpesifik.trim().length < MIN_MOMEN) {
-    ctx.addIssue({
-      code: "custom",
-      path: ["momenSpesifik"],
-      message: `Momen spesifik wajib diisi minimal ${MIN_MOMEN} karakter.`,
-    });
-  }
-
   if (data.items.length < MIN_ELEMEN) {
     ctx.addIssue({
       code: "custom",

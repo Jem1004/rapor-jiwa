@@ -33,7 +33,7 @@ export default async function LoginPage({
             Rapor Jiwa
           </h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            {namaSekolah || "Catatan perhatian bulanan untuk setiap siswa"}
+            {namaSekolah || "Catatan Perhatian Guru Untuk Siswanya"}
           </p>
         </div>
       </div>

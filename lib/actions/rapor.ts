@@ -228,7 +228,7 @@ export async function tandaiDicetak(
  * CATATAN PRINSIP (PRD 1.3 & 10): ini hanya kanal masukan lain untuk tulisan
  * asli guru — bukan bank kalimat, bukan template kalimat, dan tidak ada teks
  * yang dihasilkan sistem. Semua aturan mutu tetap berlaku sama persis dengan
- * pengisian lewat layar (min. karakter, 2–5 elemen, momen wajib untuk final).
+ * pengisian lewat layar (min. karakter, 2–5 elemen; momen spesifik opsional).
  */
 export type ImportIsianItem = {
   elemen: string;

@@ -1,8 +1,9 @@
 import { Printer } from "lucide-react";
 
-import { requireWaliKelas } from "@/lib/auth-helpers";
+import { requireAdminOrWali } from "@/lib/auth-helpers";
 import { getTahunAktif } from "@/lib/db/queries/tahun-ajaran";
 import { getKelasWali, getEntriKelasPeriode } from "@/lib/db/queries/rapor";
+import { listKelasTahunAktif, type KelasRow } from "@/lib/db/queries/kelas";
 import { listSiswaKelas } from "@/lib/db/queries/siswa";
 import { getPengaturan } from "@/lib/db/queries/pengaturan";
 import { getElemenMap } from "@/lib/db/queries/elemen";
@@ -40,7 +41,7 @@ export default async function CetakPage({
 }: {
   searchParams: Promise<{ kelas?: string; bulan?: string; tahun?: string }>;
 }) {
-  const user = await requireWaliKelas();
+  const user = await requireAdminOrWali();
   const tahun = await getTahunAktif();
   if (!tahun) {
     return (
@@ -51,9 +52,18 @@ export default async function CetakPage({
     );
   }
 
-  const kelasWali = await getKelasWali(user.id, tahun.id);
-  if (kelasWali.length === 0) {
-    return (
+  // Admin boleh mencetak rapor kelas manapun; wali kelas hanya kelasnya sendiri.
+  const kelasList =
+    user.role === "admin"
+      ? await listKelasTahunAktif()
+      : await getKelasWali(user.id, tahun.id);
+  if (kelasList.length === 0) {
+    return user.role === "admin" ? (
+      <Kosong
+        judul="Belum ada kelas"
+        isi="Buat kelas terlebih dahulu di menu Kelas sebelum mencetak Rapor Jiwa."
+      />
+    ) : (
       <Kosong
         judul="Anda belum mengampu kelas"
         isi="Admin sekolah belum menetapkan Anda sebagai wali kelas."
@@ -64,8 +74,11 @@ export default async function CetakPage({
   const sp = await searchParams;
   const now = periodeBerjalan();
   const kelasId =
-    kelasWali.find((k) => k.id === sp.kelas)?.id ?? kelasWali[0].id;
-  const kelasNama = kelasWali.find((k) => k.id === kelasId)!.nama;
+    kelasList.find((k) => k.id === sp.kelas)?.id ?? kelasList[0].id;
+  const kelasDipilih = kelasList.find((k) => k.id === kelasId)!;
+  const kelasNama = kelasDipilih.nama;
+  const waliNamaKelas =
+    user.role === "admin" ? (kelasDipilih as KelasRow).waliNama : user.nama;
   const bulan = Math.min(Math.max(Number(sp.bulan) || now.bulan, 1), 12);
   const tahunNum = Number(sp.tahun) || now.tahun;
 
@@ -102,12 +115,12 @@ export default async function CetakPage({
     kota: pengaturan.kota,
     namaKepsek: pengaturan.namaKepsek,
     nipKepsek: pengaturan.nipKepsek,
-    waliNama: user.nama,
+    waliNama: waliNamaKelas ?? "",
     periodeLabel: labelPeriode(bulan, tahunNum),
     tanggalCetak: tanggalPanjang(),
   };
 
-  const opsiKelas = kelasWali.map((k) => ({ value: k.id, label: k.nama }));
+  const opsiKelas = kelasList.map((k) => ({ value: k.id, label: k.nama }));
 
   return (
     <div>

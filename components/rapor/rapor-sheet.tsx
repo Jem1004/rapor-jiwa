@@ -135,7 +135,7 @@ export function RaporSheet({
               <img
                 src={data.logoUrl}
                 alt=""
-                className="h-12 w-12 object-contain grayscale shrink-0 mb-1"
+                className="h-12 w-12 object-contain shrink-0 mb-1"
               />
             ) : null}
             <div className="leading-tight">
@@ -150,8 +150,18 @@ export function RaporSheet({
             </div>
           </header>
 
+          {/* Judul */}
+          <div className="text-center my-4 leading-tight">
+            <h2 className="text-[12.5pt] font-bold tracking-wider text-black uppercase">
+              Rapor Jiwa
+            </h2>
+            <p className="text-[10pt] text-black font-semibold uppercase mt-0.5">
+              Catatan Perhatian Guru Untuk Siswanya
+            </p>
+          </div>
+
           {/* Identitas Siswa - Tabel Tradisional Tanpa Border */}
-          <table className="w-full text-[9.5pt] text-black border-collapse border-none mt-6 mb-4">
+          <table className="w-full text-[9.5pt] text-black border-collapse border-none mb-4">
             <tbody>
               <tr className="border-none">
                 <td className="w-1/2 py-0.5 border-none align-top">
@@ -286,7 +296,7 @@ export function RaporSheet({
                         </p>
                       )}
                       <p className="font-bold text-black">{b.peran}</p>
-                      <div className="h-[48px]" />
+                      <div className="h-[72px]" />
                       <p className="font-bold underline text-black">
                         ( {b.nama} )
                       </p>

@@ -22,7 +22,6 @@ import {
 
 import {
   MIN_ELEMEN,
-  MIN_MOMEN,
   MIN_TEKS_POSITIF,
   PENGINGAT_NADA,
   PLACEHOLDER_MOMEN,
@@ -183,7 +182,6 @@ export function PengisianClient({
   });
   const [savingId, setSavingId] = useState<string | null>(null);
   const [errors, setErrors] = useState<{
-    momen?: string;
     minElemen?: string;
     perElemen: Record<string, string>;
   }>({ perElemen: {} });
@@ -319,10 +317,7 @@ export function PengisianClient({
 
   function validasi(e: Editor) {
     const perElemen: Record<string, string> = {};
-    let momen: string | undefined;
     let minElemen: string | undefined;
-    if (e.momen.trim().length < MIN_MOMEN)
-      momen = `Momen spesifik minimal ${MIN_MOMEN} karakter.`;
     if (e.selected.length < MIN_ELEMEN)
       minElemen = `Pilih minimal ${MIN_ELEMEN} elemen.`;
     for (const el of e.selected) {
@@ -330,9 +325,8 @@ export function PengisianClient({
       if (p.length < MIN_TEKS_POSITIF)
         perElemen[el] = `Minimal ${MIN_TEKS_POSITIF} karakter.`;
     }
-    const ok =
-      !momen && !minElemen && Object.keys(perElemen).length === 0;
-    return { ok, momen, minElemen, perElemen };
+    const ok = !minElemen && Object.keys(perElemen).length === 0;
+    return { ok, minElemen, perElemen };
   }
 
   function finalkan() {
@@ -340,7 +334,6 @@ export function PengisianClient({
     const v = validasi(ed);
     if (!v.ok) {
       setErrors({
-        momen: v.momen,
         minElemen: v.minElemen,
         perElemen: v.perElemen,
       });
@@ -718,32 +711,26 @@ export function PengisianClient({
                   <h3 className="text-sm font-semibold text-foreground">
                     Momen spesifik bulan ini
                   </h3>
-                  <span className="text-destructive">*</span>
+                  <span className="font-normal text-muted-foreground text-xs">
+                    (opsional)
+                  </span>
                 </div>
                 <p className="flex items-start gap-1.5 text-xs text-muted-foreground leading-normal">
                   <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
                   Satu kejadian nyata membuat rapor ini terasa personal — inilah
-                  bagian yang paling diingat siswa.
+                  bagian yang paling diingat siswa. Boleh dikosongkan bila
+                  belum ada yang spesifik untuk diceritakan bulan ini.
                 </p>
                 <Textarea
                   value={ed.momen}
-                  onChange={(e) => {
-                    setErrors((x) => ({ ...x, momen: undefined }));
-                    patch(current.id, { momen: e.target.value });
-                  }}
+                  onChange={(e) => patch(current.id, { momen: e.target.value })}
                   placeholder={PLACEHOLDER_MOMEN}
                   rows={3}
-                  className={cn("text-xs rounded-md border-border bg-card", errors.momen && "border-destructive")}
+                  className="text-xs rounded-md border-border bg-card"
                 />
-                <div className="flex justify-between text-[11px]">
-                  <span className="text-destructive">{errors.momen ?? ""}</span>
-                  <span
-                    className={cn(
-                      "text-muted-foreground tabular-nums",
-                      ed.momen.trim().length >= MIN_MOMEN && "text-success"
-                    )}
-                  >
-                    {ed.momen.trim().length}/{MIN_MOMEN}
+                <div className="flex justify-end text-[11px]">
+                  <span className="text-muted-foreground tabular-nums">
+                    {ed.momen.trim().length} karakter
                   </span>
                 </div>
               </div>
@@ -828,12 +815,14 @@ function FinalView({
         })}
       </div>
 
-      <div className="rounded-md border border-border bg-muted/30 px-4 py-3 text-xs">
-        <p className="font-semibold uppercase tracking-wider text-muted-foreground mb-1">
-          Momen yang kami ingat bulan ini
-        </p>
-        <p className="text-foreground leading-relaxed italic">{ed.momen}</p>
-      </div>
+      {ed.momen.trim() ? (
+        <div className="rounded-md border border-border bg-muted/30 px-4 py-3 text-xs">
+          <p className="font-semibold uppercase tracking-wider text-muted-foreground mb-1">
+            Momen yang kami ingat bulan ini
+          </p>
+          <p className="text-foreground leading-relaxed italic">{ed.momen}</p>
+        </div>
+      ) : null}
 
       <div>
         <Button variant="outline" size="sm" className="rounded-md" onClick={onBuka} disabled={saving}>

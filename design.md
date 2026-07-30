@@ -114,8 +114,10 @@ Terapkan pola seragam berikut, lalu sapu setiap halaman.
 
 > ⚠️ **Catatan deviasi PRD:** PRD 7.5 meminta "narasi, bukan tabel". Keputusan produk terbaru (pemilik produk, dokumen ini) menggantinya menjadi **format tabel lugas monokrom**. Yang TIDAK berubah: isi tetap kalimat utuh tulisan guru (bukan skor/angka/rating), momen spesifik tetap ditonjolkan, penutup hangat tetap ada. Jadi "tabel berisi narasi", bukan tabel nilai.
 
+> ⚠️ **Revisi lanjutan (pemilik produk):** dua ketentuan di §4.2 di bawah sudah tidak berlaku — (1) logo kop **tidak lagi digrayscale**, tampil warna asli; (2) ruang tanda tangan diperbesar dari 48px menjadi **72px** agar cukup untuk tanda tangan fisik. Selebihnya (monokrom teks/tabel) tetap berlaku.
+
 ### 4.1 Spesifikasi visual
-- **Monokrom total:** hanya `#000/#333/#666` + garis `#999`. Tanpa blok berwarna, tanpa biru. Aman fotokopi.
+- **Monokrom total:** hanya `#000/#333/#666` + garis `#999`. Tanpa blok berwarna, tanpa biru. Aman fotokopi. **Kecuali logo kop — tampil warna asli (lihat revisi di atas).**
 - **Font cetak:** tetap font sistem/serif-netral ukuran 10–11pt; nama siswa 14pt bold.
 - `@page { size: A5 portrait; margin: 12mm; }` dipertahankan; satu siswa per halaman (`break-after: page`).
 

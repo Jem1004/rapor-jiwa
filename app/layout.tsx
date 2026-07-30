@@ -10,7 +10,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Rapor Jiwa — Catatan Perhatian Bulanan",
+  title: "Rapor Jiwa — Catatan Perhatian Guru Untuk Siswanya",
   description:
     "Sistem pencatatan perhatian bulanan wali kelas untuk setiap siswa. Catat, bukan nilai.",
 };

@@ -14,6 +14,7 @@ const NAV_WALI: NavItem[] = [
 const NAV_ADMIN: NavItem[] = [
   { href: "/dashboard", label: "Beranda", icon: "dashboard" },
   { href: "/pengisian", label: "Pengisian", icon: "pengisian" },
+  { href: "/cetak", label: "Cetak", icon: "cetak" },
   { href: "/admin/kelas", label: "Kelas", icon: "kelas" },
   { href: "/admin/siswa", label: "Siswa", icon: "siswa" },
   { href: "/admin/guru", label: "Guru", icon: "guru" },

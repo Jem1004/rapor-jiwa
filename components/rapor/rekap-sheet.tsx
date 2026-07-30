@@ -46,7 +46,7 @@ export function RekapSheet({ data }: { data: RekapSheetData }) {
               <img
                 src={data.logoUrl}
                 alt=""
-                className="h-12 w-12 object-contain grayscale shrink-0 mb-1"
+                className="h-12 w-12 object-contain shrink-0 mb-1"
               />
             ) : null}
             <div className="leading-tight">
@@ -167,13 +167,13 @@ export function RekapSheet({ data }: { data: RekapSheetData }) {
               <td className="w-1/3 py-0.5 border-none align-top text-center leading-normal">
                 <p className="text-black text-[9pt]">Mengetahui,</p>
                 <p className="font-bold text-black">Orang Tua / Wali Siswa</p>
-                <div className="h-[44px]" />
+                <div className="h-[72px]" />
                 <p className="font-bold underline text-black">( {GARIS} )</p>
               </td>
               <td className="w-1/3 py-0.5 border-none align-top text-center leading-normal">
                 <p className="text-black text-[9pt]">{tempatTanggal}</p>
                 <p className="font-bold text-black">Wali Kelas</p>
-                <div className="h-[44px]" />
+                <div className="h-[72px]" />
                 <p className="font-bold underline text-black">
                   ( {data.waliNama} )
                 </p>
@@ -181,7 +181,7 @@ export function RekapSheet({ data }: { data: RekapSheetData }) {
               <td className="w-1/3 py-0.5 border-none align-top text-center leading-normal">
                 <p className="text-black text-[9pt]">Mengesahkan,</p>
                 <p className="font-bold text-black">Kepala Sekolah</p>
-                <div className="h-[44px]" />
+                <div className="h-[72px]" />
                 <p className="font-bold underline text-black">
                   ( {data.namaKepsek || GARIS} )
                 </p>

@@ -91,7 +91,7 @@ function SidebarContent({
             RAPOR JIWA
           </span>
           <span className="text-[10px] font-semibold text-muted-foreground truncate uppercase tracking-wider">
-            {namaSekolah || "Catatan Perhatian"}
+            {namaSekolah || "Catatan Perhatian Guru Untuk Siswanya"}
           </span>
         </div>
       </div>

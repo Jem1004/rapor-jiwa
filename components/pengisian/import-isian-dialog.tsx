@@ -17,7 +17,6 @@ import {
   type ImportIsianRow,
 } from "@/lib/actions/rapor";
 import {
-  MIN_MOMEN,
   MIN_TEKS_POSITIF,
   MIN_ELEMEN,
   MAX_ELEMEN,
@@ -174,7 +173,6 @@ export function ImportIsianDialog({
     }
 
     const lengkap =
-      r.momen.length >= MIN_MOMEN &&
       r.items.length >= MIN_ELEMEN &&
       r.items.every((it) => it.positif.length >= MIN_TEKS_POSITIF);
 
@@ -325,7 +323,7 @@ export function ImportIsianDialog({
       ["2.", "Jangan mengubah baris header dan jangan menghapus kolom NISN / Nama Siswa."],
       ["3.", `Pilih ${MIN_ELEMEN}–${MAX_ELEMEN} elemen yang paling relevan per siswa — cukup isi kolom elemen itu saja, sisanya biarkan kosong.`],
       ["4.", `Kolom "- Positif" wajib minimal ${MIN_TEKS_POSITIF} karakter bila elemennya dipakai. Kolom "- Dukungan" opsional.`],
-      ["5.", `Kolom Momen Spesifik wajib minimal ${MIN_MOMEN} karakter agar entri bisa final.`],
+      ["5.", "Kolom Momen Spesifik bersifat opsional — boleh dikosongkan, entri tetap bisa final dan dicetak."],
       ["6.", "Baris siswa yang dibiarkan kosong seluruhnya akan dilewati — tidak menimpa data."],
       ["7.", "Entri yang sudah berstatus final tidak akan ditimpa. Kembalikan ke draf dulu bila ingin diubah."],
       ["8.", "Butuh elemen lain? Unduh templat baru dengan kolom yang berbeda, atau tambahkan sendiri kolom berjudul \"<Nama Elemen> - Positif\" / \"- Dukungan\" — sistem mengenali kolom dari judulnya."],
@@ -517,7 +515,7 @@ export function ImportIsianDialog({
                           {r.items.length}
                         </td>
                         <td className="px-3 py-2 text-muted-foreground tabular-nums">
-                          {r.momen.length}/{MIN_MOMEN}
+                          {r.momen ? `${r.momen.length} karakter` : "—"}
                         </td>
                         <td className="px-3 py-2">
                           <span

@@ -115,7 +115,6 @@ export const PLACEHOLDER_MOMEN =
   "Ceritakan 1 kejadian nyata bulan ini yang kamu perhatikan dari siswa ini…";
 
 /** Aturan panjang minimum (PRD 3.2 & 5). */
-export const MIN_MOMEN = 20;
 export const MIN_TEKS_POSITIF = 15;
 export const MIN_ELEMEN = 2;
 export const MAX_ELEMEN = 5;
