@@ -13,6 +13,10 @@
     "db:studio": "drizzle-kit studio",
     "db:seed": "tsx lib/db/seed.ts",
     "db:seed-demo": "tsx scripts/seed-demo-neon.ts",
+    "db:seed-rapor-x-tkj-2026-08": "tsx scripts/seed-rapor-x-tkj-agustus-2026.ts",
+    "db:seed-rapor-x-akl-2026-08": "tsx scripts/seed-rapor-x-akl-agustus-2026.ts",
+    "db:seed-rapor-x-tkro-1-2026-08": "tsx scripts/seed-rapor-x-tkro-1-agustus-2026.ts",
+    "db:seed-rapor-x-tkro-2-2026-08": "tsx scripts/seed-rapor-x-tkro-2-agustus-2026.ts",
     "db:dev-setup": "tsx scripts/dev-db.ts"
   },
   "dependencies": {

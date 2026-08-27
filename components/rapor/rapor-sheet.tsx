@@ -126,7 +126,7 @@ export function RaporSheet({
 
   return (
     <article className="rapor-sheet text-black font-sans leading-normal select-none text-[9.5pt]">
-      <div className="flex h-full flex-col justify-between">
+      <div className="rapor-sheet-layout flex min-h-full flex-col justify-between">
         <div>
           {/* Kop Sekolah - Tradisional & Resmi (Centered) */}
           <header className="flex flex-col items-center text-center pb-2 border-b-4 border-double border-black">
@@ -201,7 +201,7 @@ export function RaporSheet({
           </table>
 
           {/* Tabel Catatan - Grid Kotak Tradisional Bergaris Hitam */}
-          <table className="w-full text-[9.5pt] text-black border border-collapse border-black mb-4">
+          <table className="rapor-notes-table w-full text-[9.5pt] text-black border border-collapse border-black mb-4">
             <thead>
               <tr className="bg-[#EEE] border-b border-black">
                 <th className="border-r border-black px-3 py-2 text-center font-bold w-[40px] text-[9.5pt]">No</th>
@@ -211,7 +211,7 @@ export function RaporSheet({
             </thead>
             <tbody>
               {data.items.map((it, idx) => (
-                <tr key={idx} className="border-b border-black last:border-b-0">
+                <tr key={idx} className="rapor-note-row border-b border-black last:border-b-0">
                   <td className="border-r border-black px-3 py-2 text-center align-top text-black">{idx + 1}</td>
                   <td className="border-r border-black px-3 py-2 text-left align-top font-bold text-black">{it.label}</td>
                   <td className="px-3 py-2 text-left align-top text-black leading-relaxed whitespace-pre-wrap">
@@ -225,7 +225,7 @@ export function RaporSheet({
 
           {/* Momen Spesifik - Kotak Tradisional */}
           {data.momen ? (
-            <div className="border border-black p-3.5 mb-4 rounded-none leading-relaxed text-black bg-[#fafafa]">
+            <div className="rapor-momen border border-black p-3.5 mb-4 rounded-none leading-relaxed text-black bg-[#fafafa]">
               <p className="text-[9pt] font-bold uppercase tracking-wider text-black mb-0.5">
                 Momen penting bulan ini:
               </p>
@@ -267,7 +267,7 @@ export function RaporSheet({
         {/* Tanda Tangan — pihak yang tampil mengikuti pilihan di halaman cetak.
             Tanggal ditempatkan di blok paling kanan (kebiasaan dokumen). */}
         {blokTtd.length > 0 ? (
-          <table className="w-full text-[9.5pt] text-black border-none border-collapse mt-auto pt-4">
+          <table className="rapor-signatures w-full text-[9.5pt] text-black border-none border-collapse mt-auto pt-4">
             <tbody>
               <tr className="border-none">
                 {blokTtd.map((b, i) => {

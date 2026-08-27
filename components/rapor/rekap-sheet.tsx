@@ -37,7 +37,7 @@ export function RekapSheet({ data }: { data: RekapSheetData }) {
 
   return (
     <article className="rapor-sheet text-black font-sans leading-normal select-none text-[9.5pt]">
-      <div className="flex h-full flex-col justify-between">
+      <div className="rapor-sheet-layout flex min-h-full flex-col justify-between">
         <div>
           {/* Kop */}
           <header className="flex flex-col items-center text-center pb-2 border-b-4 border-double border-black">
@@ -116,7 +116,7 @@ export function RekapSheet({ data }: { data: RekapSheetData }) {
               {data.bulanFinal.map((b, i) => (
                 <div
                   key={i}
-                  className="border border-black break-inside-avoid"
+                  className="rapor-month-block border border-black break-inside-avoid"
                   style={{ breakInside: "avoid" }}
                 >
                   <p className="text-[9.5pt] font-bold uppercase tracking-wide text-black bg-[#eee] border-b border-black px-2.5 py-1">
@@ -128,7 +128,7 @@ export function RekapSheet({ data }: { data: RekapSheetData }) {
                         {b.items.map((it, j) => (
                           <tr
                             key={j}
-                            className="align-top border-b border-[#ccc] last:border-b-0"
+                            className="rapor-note-row align-top border-b border-[#ccc] last:border-b-0"
                           >
                             <td className="py-1 pr-2 font-semibold whitespace-nowrap w-[120px] align-top">
                               {it.label}
@@ -142,7 +142,7 @@ export function RekapSheet({ data }: { data: RekapSheetData }) {
                       </tbody>
                     </table>
                     {b.momen ? (
-                      <p className="text-[8.5pt] italic text-black mt-1.5 pt-1.5 border-t border-[#ccc]">
+                      <p className="rapor-momen text-[8.5pt] italic text-black mt-1.5 pt-1.5 border-t border-[#ccc]">
                         <span className="font-bold not-italic">Momen: </span>
                         &ldquo;{b.momen}&rdquo;
                       </p>
@@ -161,7 +161,7 @@ export function RekapSheet({ data }: { data: RekapSheetData }) {
         </div>
 
         {/* Tanda tangan tetap: Orang Tua — Wali Kelas — Kepala Sekolah */}
-        <table className="w-full text-[9.5pt] text-black border-none border-collapse mt-auto pt-2">
+        <table className="rapor-signatures w-full text-[9.5pt] text-black border-none border-collapse mt-auto pt-2">
           <tbody>
             <tr className="border-none">
               <td className="w-1/3 py-0.5 border-none align-top text-center leading-normal">

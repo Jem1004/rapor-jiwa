@@ -83,7 +83,7 @@ export function CetakClient({
         <p className="font-bold text-slate-800">Rekomendasi Setelan Kertas Cetak</p>
         <p className="text-slate-650 mt-0.5 leading-relaxed">
           Dokumen Rapor Jiwa telah didesain khusus agar presisi saat dicetak menggunakan kertas ukuran <strong>A4</strong> atau <strong>F4/Folio</strong>. 
-          Pastikan Anda memilih ukuran kertas <strong>A4</strong> atau <strong>F4/Folio</strong> pada dialog cetak browser Anda untuk hasil tata letak tanda tangan dan tabel terbaik.
+          Pastikan Anda memilih ukuran kertas <strong>A4</strong> atau <strong>F4/Folio</strong> dan menonaktifkan <strong>Headers and footers</strong> pada dialog cetak browser untuk hasil yang bersih.
         </p>
       </div>
     </div>
